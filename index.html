@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 8-9 History Quiz</title>
+  <style>
+    :root {
+      --bg-color: #f4f6f9;
+      --card-bg: #ffffff;
+      --text-main: #2b2d42;
+      --primary: #3a86ff;
+      --primary-hover: #2563eb;
+      --success: #2ec4b6;
+      --error: #e63946;
+      --border-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      max-width: 650px;
+      width: 100%;
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      padding: 30px;
+    }
+
+    .header {
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 1.6rem;
+      margin-bottom: 6px;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 15px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
+    .question-topic {
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border-color);
+      padding: 14px 18px;
+      border-radius: 8px;
+      text-align: left;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: #dbeafe;
+    }
+
+    .option-btn.correct {
+      border-color: var(--success);
+      background: #d1fae5;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .option-btn.incorrect {
+      border-color: var(--error);
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .explanation {
+      background: #f1f5f9;
+      border-left: 4px solid var(--primary);
+      padding: 14px;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+      display: none;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .action-btn:disabled {
+      background: #cbd5e1;
+      cursor: not-allowed;
+    }
+
+    .result-screen {
+      text-align: center;
+      display: none;
+    }
+
+    .score-circle {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #eff6ff;
+      border: 6px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 20px auto;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div id="quiz-screen">
+      <div class="header">
+        <h1>Grade 8 & 9 History Quiz</h1>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress"></div>
+        </div>
+        <div class="question-info">
+          <span id="question-count">Question 1 of 9</span>
+          <span id="score-count">Score: 0</span>
+        </div>
+      </div>
+
+      <div class="question-topic" id="topic">Topic</div>
+      <div class="question-text" id="question">Loading question...</div>
+
+      <div class="options" id="options"></div>
+
+      <div class="explanation" id="explanation"></div>
+
+      <button class="action-btn" id="next-btn" disabled>Submit Answer</button>
+    </div>
+
+    <div class="result-screen" id="result-screen">
+      <h1>Quiz Completed!</h1>
+      <div class="score-circle" id="final-score">0%</div>
+      <p id="score-summary" style="margin-bottom: 24px; font-size: 1.1rem;"></p>
+      <button class="action-btn" onclick="restartQuiz()">Restart Quiz</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        topic: "Grade 8: Industrial Revolution",
+        question: "How did the Industrial Revolution change where most people lived and worked?",
+        options: [
+          "People moved from towns to farming villages", 
+          "People moved from rural farms to factory cities", 
+          "People left factories to work in coal mines only", 
+          "Population shifted entirely to coastal fishing villages"
+        ],
+        answer: 1,
+        explanation: "Industrialisation caused rapid urbanisation as machines replaced manual farm labor, forcing people to move to cities for factory work."
+      },
+      {
+        topic: "Grade 8: Southern Africa 1860s",
+        question: "Why were indentured laborers brought from India to Natal starting in 1860?",
+        options: [
+          "To work on sugar cane plantations", 
+          "To dig deep diamond mines in Kimberley", 
+          "To build the main railway line to Pretoria", 
+          "To farm wheat in the Western Cape"
+        ],
+        answer: 0,
+        explanation: "British colonisers in Natal imported indentured workers from India starting in 1860 to supply cheap labor for the sugar cane industry."
+      },
+      {
+        topic: "Grade 8: Mineral Revolution",
+        question: "Which discovery in 1867 marked the start of the Mineral Revolution in South Africa?",
+        options: [
+          "Gold on the Witwatersrand", 
+          "Coal in Witbank", 
+          "Diamonds near Kimberley", 
+          "Copper in Namaqualand"
+        ],
+        answer: 2,
+        explanation: "The discovery of diamonds near Kimberley in 1867 (followed by gold in 1886) transformed South Africa from an agricultural society into an industrial power."
+      },
+      {
+        topic: "Grade 8: Migrant Labour System",
+        question: "How did mine owners control African migrant workers living near the mines?",
+        options: [
+          "By housing them in closed, single-sex compounds", 
+          "By giving them permanent ownership of land in cities", 
+          "By allowing their families to live with them in suburb hostels", 
+          "By paying them high wages in gold coins"
+        ],
+        answer: 0,
+        explanation: "Mine owners built fenced, single-sex compounds to strictly monitor workers, prevent diamond theft, and enforce low wages."
+      },
+      {
+        topic: "Grade 8: European Colonisation",
+        question: "What was the main purpose of the Berlin Conference (1884–1885)?",
+        options: [
+          "To grant independence to African kingdoms", 
+          "To divide Africa among European powers without war", 
+          "To end the Atlantic slave trade immediately", 
+          "To form a military alliance with West Africa"
+        ],
+        answer: 1,
+        explanation: "European nations met in Berlin to set rules for the 'Scramble for Africa', carving up the continent into colonies without consulting African leaders."
+      },
+      {
+        topic: "Grade 8: Ashanti Kingdom",
+        question: "What sacred symbol represented the unity and soul of the Ashanti nation?",
+        options: [
+          "The Golden Stool", 
+          "The Silver Spear", 
+          "The Royal Crown of Kumasi", 
+          "The Bronze Shield"
+        ],
+        answer: 0,
+        explanation: "The Golden Stool (Sika dwa koffi) was the ultimate symbol of power, unity, and ancestral spirit for the Ashanti people of West Africa."
+      },
+      {
+        topic: "Grade 9: Hitler & Nazis in the 1920s",
+        question: "What was the failed attempt by Hitler and the Nazi Party to seize power in 1923 called?",
+        options: [
+          "The Reichstag Fire", 
+          "The Munich (Beer Hall) Putsch", 
+          "The Night of the Long Knives", 
+          "The Berlin Blockade"
+        ],
+        answer: 1,
+        explanation: "In November 1923, Hitler attempted to overthrow the Weimar government in Munich. The coup failed, and Hitler was imprisoned, where he wrote 'Mein Kampf'."
+      },
+      {
+        topic: "Grade 9: Turning Points in SA (Post-1948)",
+        question: "Which political party won the 1948 election and officially introduced Apartheid policies in South Africa?",
+        options: [
+          "African National Congress (ANC)", 
+          "South African Party (SAP)", 
+          "Reformed Industrial Party", 
+          "National Party (NP)"
+        ],
+        answer: 3,
+        explanation: "The National Party, led by D.F. Malan, came to power in 1948 on a platform of strict racial segregation known as Apartheid."
+      },
+      {
+        topic: "Grade 9: The Cold War",
+        question: "Why was the geopolitical tension between the US and USSR termed a 'Cold' War?",
+        options: [
+          "It took place primarily during severe winter months", 
+          "The two superpowers never engaged in direct military conflict against each other", 
+          "Fighting was restricted entirely to the Arctic circle", 
+          "Both sides used frozen economic assets to fight"
+        ],
+        answer: 1,
+        explanation: "It was called a 'cold' war because the US and USSR fought through proxy wars, espionage, and arms races rather than direct military battle."
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedOption = null;
+
+    const topicEl = document.getElementById("topic");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const explanationEl = document.getElementById("explanation");
+    const nextBtn = document.getElementById("next-btn");
+    const questionCountEl = document.getElementById("question-count");
+    const scoreCountEl = document.getElementById("score-count");
+    const progressEl = document.getElementById("progress");
+
+    function loadQuestion() {
+      const q = quizData[currentQuestion];
+      selectedOption = null;
+      
+      topicEl.innerText = q.topic;
+      questionEl.innerText = q.question;
+      questionCountEl.innerText = `Question ${currentQuestion + 1} of ${quizData.length}`;
+      scoreCountEl.innerText = `Score: ${score}`;
+      progressEl.style.width = `${(currentQuestion / quizData.length) * 100}%`;
+      
+      explanationEl.style.display = "none";
+      nextBtn.innerText = "Submit Answer";
+      nextBtn.disabled = true;
+
+      optionsEl.innerHTML = "";
+      q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerText = opt;
+        btn.onclick = () => selectOption(index, btn);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function selectOption(index, btn) {
+      if (nextBtn.innerText === "Next Question") return;
+      
+      document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+      btn.classList.add("selected");
+      selectedOption = index;
+      nextBtn.disabled = false;
+    }
+
+    nextBtn.onclick = () => {
+      if (nextBtn.innerText === "Submit Answer") {
+        const q = quizData[currentQuestion];
+        const buttons = optionsEl.children;
+
+        buttons[q.answer].classList.add("correct");
+
+        if (selectedOption === q.answer) {
+          score++;
+          scoreCountEl.innerText = `Score: ${score}`;
+        } else {
+          buttons[selectedOption].classList.add("incorrect");
+        }
+
+        document.querySelectorAll(".option-btn").forEach(b => b.disabled = true);
+        explanationEl.innerText = q.explanation;
+        explanationEl.style.display = "block";
+
+        if (currentQuestion === quizData.length - 1) {
+          nextBtn.innerText = "See Results";
+        } else {
+          nextBtn.innerText = "Next Question";
+        }
+      } else if (nextBtn.innerText === "Next Question") {
+        currentQuestion++;
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    };
+
+    function showResults() {
+      document.getElementById("quiz-screen").style.display = "none";
+      document.getElementById("result-screen").style.display = "block";
+      
+      const percentage = Math.round((score / quizData.length) * 100);
+      document.getElementById("final-score").innerText = `${percentage}%`;
+      document.getElementById("score-summary").innerText = `You scored ${score} out of ${quizData.length} questions correctly.`;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      document.getElementById("result-screen").style.display = "none";
+      document.getElementById("quiz-screen").style.display = "block";
+      loadQuestion();
+    }
+
+    loadQuestion();
+  </script>
+</body>
+</html>
